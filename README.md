@@ -119,7 +119,10 @@ npm run package
 
 The package is `dist/rv32-development-0.9.1.vsix`. The published installation
 copy is `install/rv32-development.vsix`; both must contain the same extension
-source/version. CI runs tests, packages the source and checks the bundled copy.
+source/version. CI runs the checks `JavaScript: Test` (syntax and test runner),
+`Extension: Package` (packages the source and checks the bundled copy),
+`Python: Lint` and `C: Lint` (the organization guides for `scripts/` and for
+the C template).
 The SDK has separate unit, real compiler/simulator and hardware checks; see its
 `SDK.md`. No marketplace publication is required for VSIX installation.
 

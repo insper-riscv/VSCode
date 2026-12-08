@@ -1,27 +1,85 @@
 name: CI
 
+# One run per pull request (a new commit cancels the previous run) or per push to main. The job names
+# (Language: Type) are fixed, because a ruleset of the organization can require them as checks.
 on:
   push:
     branches: [main]
   pull_request:
 
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
+  # The checks of the project itself: node --check on the sources, then the node test runner.
+  javascript-test:
+    name: "JavaScript: Test"
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npm test
+
+  # Packages the extension and checks that the VSIX committed under install/ is the one built from the source.
+  extension-package:
+    name: "Extension: Package"
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - run: npm run package
-      - run: python3 scripts/check-vsix.py
-      - uses: actions/upload-artifact@v4
+      - run: python3 scripts/check_vsix.py
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: rv32-development-vsix
           path: dist/*.vsix
+
+  # The Python guide of the organization (ruff, pylint, pyright and the others) over scripts/.
+  python-lint:
+    name: "Python: Lint"
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    container:
+      image: ghcr.io/insper-riscv/ci-elf:latest
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Trust the workspace for git
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Guides of the organization (python)
+        run: riscv-tools --root . check-guides --lang python
+
+  # The C guide of the organization (clang-format and clang-tidy) over the project template.
+  c-lint:
+    name: "C: Lint"
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    container:
+      image: ghcr.io/insper-riscv/ci-elf:latest
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Trust the workspace for git
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Guides of the organization (c-cpp)
+        run: riscv-tools --root . check-guides --lang c-cpp

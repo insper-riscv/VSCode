@@ -1,6 +1,6 @@
 # Language servers
 
-🌐 [Português](language-servers.md) · [English](language-servers.en.md)
+🌐 [Português](../pt-br/language-servers.md) · [English](../en/language-servers.md)
 
 A C or C++ program uses clangd, and a Rust program uses rust-analyzer. Both run inside the Dev Container of the program.
 
@@ -28,4 +28,4 @@ After changing the platform of the project, run **RV32: Prepare Project** again.
 
 ---
 
-Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../LICENSE).
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../LICENSE).

@@ -12,7 +12,7 @@ npm test
 npm run package
 ```
 
-The package is `dist/rv32-development-<version>.vsix`. The copy `install/rv32-development.vsix` must have the same content. After changing any packaged file, the README included, copy the new package to `install/`.
+The package is `dist/rv32-development-<version>.vsix`. The copy `install/rv32-development.vsix` must have the same content. After changing any packaged file, the README included, copy the new package to `install/`. To check the copy after packaging, run `uv run --no-project scripts/check_vsix.py`.
 
 ## 2. CI checks
 

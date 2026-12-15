@@ -2,21 +2,37 @@
 
 🌐 [Português](README.md) · [English](README.en.md)
 
-VS Code extension that builds, simulates and runs on the FPGA the C, C++ and Rust programs of the Insper RV32 processor. The extension commands call the SDK of the [Platform](https://github.com/insper-riscv/Platform/tree/main/sdk) repository, which sits in `hardware/Platform/sdk` inside each project.
+VS Code extension that builds, simulates and runs on the FPGA C, C++ and Rust programs on the Insper RV32 processor.
 
-## 1. Requirements
+## 1. What the extension has
 
-| Item | Use |
+The commands call the SDK of [Platform](https://github.com/insper-riscv/Platform/tree/main/sdk), which comes with each project in `hardware/Platform/sdk`.
+
+### 1.1. Editor buttons
+
+| Button | What it does |
 | :--- | :--- |
-| Linux, Docker and VS Code | Editor and containers |
-| Dev Containers extension by Microsoft | Open the program in the container |
-| Image `ghcr.io/insper-riscv/dev_tools:latest` | Build, simulation and Spike tools |
-| Quartus 25.1std with support for the board and USB-Blaster | Only to program the FPGA |
-| Internet access | First preparation of the project and of the container |
+| **Simulate** | Runs the program in simulation and shows its output. |
+| **Program FPGA** | Synthesizes the hardware, programs the board and runs the program. |
+| **Fast Update FPGA** | Loads only the program onto the board already programmed. |
 
-## 2. Create a project and a program
+The buttons appear on `.c` and `.rs` files of a folder with `rv32.toml`.
 
-1. In the folder that will hold the project, create it with [`riscv-tools new-project`](https://github.com/insper-riscv/Tools/blob/main/docs/en/modules/new_project.md). The example creates a simulated project.
+### 1.2. `RV32:` commands of the palette
+
+| Command | What it does |
+| :--- | :--- |
+| **Prepare Project** | Generates the drivers, configures the editor and checks the environment. |
+| **Check Environment** | Checks the tools and the platform of the project. |
+| **Refresh Peripheral Drivers** | Generates the drivers again after a platform change. |
+| **FPGA Reuse Existing SOF** | Programs the already synthesized bitstream and runs the program. |
+| **Read FPGA stdout** | Reads the program output from the board. |
+
+## 2. How to use
+
+It needs Linux with Docker, VS Code and the Dev Containers extension. The board also needs Quartus 25.1std.
+
+1. Create a simulated project.
 
    ```bash
    docker run --rm --user "$(id -u):$(id -g)" -e HOME=/w/.home \
@@ -24,9 +40,7 @@ VS Code extension that builds, simulates and runs on the FPGA the C, C++ and Rus
      riscv-tools new-project --new "Meu Projeto" --target simulation
    ```
 
-   For a board project, replace `--target simulation` with `--board`, for example `--board de0-cv --peripherals clint,plic,ledr`.
-
-2. Create the program inside the project with `rv32-new`, which accepts `c`, `cpp` and `rust`.
+2. Create a program in `c`, `cpp` or `rust` inside it.
 
    ```bash
    docker run --rm --user "$(id -u):$(id -g)" -e HOME=/w/.home \
@@ -34,75 +48,11 @@ VS Code extension that builds, simulates and runs on the FPGA the C, C++ and Rus
      hardware/Platform/sdk/scripts/rv32-new c apps/my-program
    ```
 
-3. To program the board, set `RV32_QUARTUS_DIR` to the `25.1std` folder of the computer's Quartus before opening VS Code.
+3. Open `meu-projeto/apps/my-program` in VS Code and run **Dev Containers: Reopen in Container**.
 
-   ```bash
-   export RV32_QUARTUS_DIR=/opt/altera_lite/25.1std
-   ```
+The container preparation installs the extension. The [project guide](docs/en/project.md) covers boards, SSH and manual installation.
 
-4. Open the program folder in VS Code and run **Dev Containers: Reopen in Container**.
-
-The container preparation installs this extension and runs the SDK `setup`. If the editor does not show the `RV32:` commands, run **Developer: Reload Window**.
-
-To install the extension by hand, use **Extensions: Install from VSIX...** with the [VSIX of the repository](install/rv32-development.vsix), or the terminal.
-
-```bash
-code --install-extension install/rv32-development.vsix --force
-```
-
-## 3. Buttons and commands
-
-The editor buttons appear on `.c` and `.rs` files of a folder with `rv32.toml`. In C++, use the Command Palette.
-
-| Button or `RV32:` command | SDK command | Where it applies |
-| :--- | :--- | :--- |
-| **Simulate** (button) | `simulate` | Simulated or ASIC project |
-| **Program FPGA** (button) | `fpga --mode full`, which synthesizes, programs the board and runs | Board project |
-| **Fast Update FPGA** (button) | `fpga --mode fast`, which loads only the program onto the programmed board | Board project |
-| **FPGA Reuse Existing SOF** | `fpga --mode reprogram`, which programs the synthesized `.sof` and runs | Board project |
-| **Read FPGA stdout** | `stdout` | Board project |
-| **Prepare Project** | `setup` | Every project |
-| **Check Environment** | `doctor` | Every project |
-| **Refresh Peripheral Drivers** | `drivers` | Every project |
-
-The `build` and `spike` commands are in the tasks of the project (**Terminal: Run Task**). Each command saves the files before running, and the extension does not start a command while another one runs.
-
-The terminal shows only the program output. Diagnostics go to `logs/rv32/`, and **RV32: Toggle Debug Output** shows them in the terminal.
-
-The `fast` mode does not check which bitstream is on the board. Use **Program FPGA** after powering the board, after a hardware change or after another program programs it.
-
-The `rv32.toml` keys, the drivers and the examples are in the [SDK guide](https://github.com/insper-riscv/Platform/blob/main/sdk/README.en.md).
-
-## 4. Program creation by the extension
-
-Create programs with `rv32-new`. The SDK refuses the `rv32.toml` of the commands below, because it has the `platform` key, and their Dev Container points to an image that does not exist in the registry.
-
-1. **RV32: Create New C Project**
-2. **RV32: Create New Rust Project**
-3. **RV32: Add C Infrastructure to Current Folder**
-4. **RV32: Add Rust Infrastructure to Current Folder**
-
-## 5. Settings
-
-| Key | Effect | Default |
-| :--- | :--- | :--- |
-| `rv32.sdkPath` | SDK folder, the one that holds `scripts/rv32-project` | Empty, which in the Dev Container means `/opt/rv32-sdk` |
-| `rv32.debug` | Shows commands and diagnostics in the terminal | `false` |
-| `rv32.openCreatedProjectInNewWindow` | Opens in a new window the project created by the extension | `true` |
-
-## 6. Access over SSH
-
-1. Install the Remote - SSH extension by Microsoft on your computer and connect to the lab computer.
-2. Create the project and the program on that computer, as in section 2.
-3. In the SSH window, run **Dev Containers: Reopen in Container**.
-
-Docker, Quartus and USB-Blaster stay on the lab computer. On a shared machine, coordinate the use of the board. With several boards of the same chip, set `jtag_hardware` in `rv32.toml` to the cable name.
-
-## 7. Language servers
-
-C and C++ use clangd and Rust uses rust-analyzer. See [Language servers](docs/language-servers.en.md).
-
-## 8. Develop and package
+## 3. How to test the extension
 
 ```bash
 npm ci
@@ -110,14 +60,19 @@ npm test
 npm run package
 ```
 
-The package is `dist/rv32-development-<version>.vsix`. The installation copy is `install/rv32-development.vsix`, which must have the same content as the package. After changing any packaged file, this README included, copy the new package to `install/`.
+## 4. Where to start
 
-| CI check | What it checks |
+| I want to | Read |
 | :--- | :--- |
-| `JavaScript: Test` | Syntax and tests |
-| `Extension: Package` | Packaging and the copy in `install/` |
-| `Python: Lint` | The Python guide over `scripts/` |
-| `C: Lint` | The C guide over the C template |
+| Create a board project or work over SSH | [Project and program](docs/en/project.md) |
+| Understand each button, command and setting | [Commands and settings](docs/en/commands.md) |
+| Program in C, C++ or Rust | [SDK guide](https://github.com/insper-riscv/Platform/blob/main/sdk/README.en.md) |
+| Change and package the extension | [Development](docs/en/development.md) |
+| See every document | [Index](docs/en/README.md) |
+
+## 5. License
+
+[Apache License, Version 2.0](LICENSE).
 
 ---
 

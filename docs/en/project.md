@@ -24,7 +24,7 @@ A project is the folder created by `riscv-tools new-project`, with the hardware 
      riscv-tools new-project --new "Meu Projeto" --target simulation
    ```
 
-   For a board project, replace `--target simulation` with `--board`, for example `--board de0-cv --peripherals clint,plic,ledr`.
+   For a board project, replace `--target simulation` with `--board`, for example `--board de0-cv --peripherals clint,plic,leds`.
 
 2. Create the program inside the project with `rv32-new`, which accepts `c`, `cpp` and `rust`.
 

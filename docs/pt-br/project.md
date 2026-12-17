@@ -24,7 +24,7 @@ Um projeto é a pasta criada pelo `riscv-tools new-project`, com o hardware em `
      riscv-tools new-project --new "Meu Projeto" --target simulation
    ```
 
-   Para um projeto de placa, troque `--target simulation` por `--board`, por exemplo `--board de0-cv --peripherals clint,plic,ledr`.
+   Para um projeto de placa, troque `--target simulation` por `--board`, por exemplo `--board de0-cv --peripherals clint,plic,leds`.
 
 2. Crie o programa dentro do projeto com o `rv32-new`, que aceita `c`, `cpp` e `rust`.
 

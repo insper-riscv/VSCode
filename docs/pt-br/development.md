@@ -12,7 +12,7 @@ npm test
 npm run package
 ```
 
-O pacote sai em `dist/rv32-development-<versão>.vsix`. A cópia `install/rv32-development.vsix` precisa ter o mesmo conteúdo. Depois de mudar qualquer arquivo empacotado, inclusive o README, copie o pacote novo para `install/`. Para conferir a cópia depois de empacotar, rode `uv run --no-project scripts/check_vsix.py`.
+O pacote sai em `dist/rv32-development-<versão>.vsix`. A cópia `install/rv32-development.vsix` precisa ter o mesmo conteúdo. Depois de mudar qualquer arquivo empacotado, inclusive o README e o changelog, copie o pacote novo para `install/`. Para conferir a cópia depois de empacotar, rode `uv run --no-project scripts/check_vsix.py`.
 
 ## 2. Depuração dentro do VS Code
 

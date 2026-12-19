@@ -2,7 +2,7 @@
 
 🌐 [Português](README.md) · [English](README.en.md)
 
-VS Code extension that builds, simulates and runs on the FPGA C, C++ and Rust programs on the Insper RV32 processor.
+VS Code extension that builds, simulates, debugs and runs on the FPGA C, C++ and Rust programs on the Insper RV32 processor.
 
 ## 1. What the extension has
 
@@ -15,8 +15,9 @@ The commands call the SDK of [Platform](https://github.com/insper-riscv/Platform
 | **Simulate** | Runs the program in simulation and shows its output. |
 | **Program FPGA** | Synthesizes the hardware, programs the board and runs the program. |
 | **Fast Update FPGA** | Loads only the program onto the board already programmed. |
+| **Debug Program** | Debugs the program on Spike, the reference simulator, with the console and files of the computer. |
 
-The buttons appear on `.c` and `.rs` files of a folder with `rv32.toml`.
+The buttons appear on C, C++ and Rust files of a folder with `rv32.toml`.
 
 ### 1.2. `RV32:` commands of the palette
 

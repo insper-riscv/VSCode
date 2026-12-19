@@ -42,6 +42,7 @@ test("Rust creation opens a complete project and initialization preserves user c
       }
     },
     tasks: { registerTaskProvider: event },
+    debug: { registerDebugConfigurationProvider: event, onDidTerminateDebugSession: event },
     Uri: { joinPath: (parent, name) => ({ ...parent, fsPath: path.join(parent.fsPath, name) }) }
   };
   const original = Module._load;

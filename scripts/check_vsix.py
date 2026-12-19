@@ -10,6 +10,8 @@ BUNDLE = ROOT / "install" / "rv32-development.vsix"
 SOURCES = (
     "extension.js",
     "src/core.js",
+    "src/build.js",
+    "src/debug.js",
     "package.json",
     "templates/c/rv32.toml",
     "templates/c/.clang-format",

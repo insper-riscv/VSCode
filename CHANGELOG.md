@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.0
+
+- Debug C, C++ and Rust programs on Spike with **RV32: Debug Program** or F5, with semihosting console and host files.
+- Show the editor buttons and load the extension in C++ files.
+- The repository lint runs `riscv-tools check-names`.
+- Ship the 0.11.0 VSIX in `install/`.
+
 ## 0.10.2
 
 - Update C/Rust project templates to the current immutable development image.

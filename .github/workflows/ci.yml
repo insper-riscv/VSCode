@@ -67,6 +67,11 @@ jobs:
       - name: Guides of the organization (python)
         run: riscv-tools --root . check-guides --lang python
 
+      - name: Old names (riscv-tools check-names)
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          riscv-tools --root . check-names
+
   # The C guide of the organization (clang-format and clang-tidy) over the project template.
   c-lint:
     name: "C: Lint"

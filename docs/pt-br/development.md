@@ -30,6 +30,7 @@ docker run --rm -v "$PWD":/repo:ro ghcr.io/insper-riscv/ci-elf:latest /repo/inte
 | :--- | :--- |
 | `JavaScript: Test` | Sintaxe e testes |
 | `Extension: Package` | O empacotamento e a cópia de `install/` |
+| `Extension: Debug` | A depuração de C, C++ e Rust dentro do VS Code, com GDB no Spike |
 | `Python: Lint` | O guia de Python sobre `scripts/` |
 | `C: Lint` | O guia de C sobre o modelo em C |
 

@@ -16,12 +16,12 @@ The package is `dist/rv32-development-<version>.vsix`. The copy `install/rv32-de
 
 ## 2. Debugging inside VS Code
 
-`integration/debug-host.js` debugs a program with the real VS Code and C/C++ extension. The workspace is the program folder, in an environment with `riscv-tools` 2.9.0.
+`integration/run-debug.sh` debugs a C, a C++ and a Rust program with VS Code, the C/C++ extension and GDB on Spike. It checks the stops, the stack, the variables and the reading of a host file. The console output is not checked.
+
+The script installs packages, so it runs as root in a container:
 
 ```bash
-RV32_DEBUG_SDK=<project>/hardware/Platform/sdk RV32_DEBUG_BREAKS=src/main.c:4,14 \
-  RV32_DEBUG_RESULT=/tmp/debug.json code --extensionDevelopmentPath="$PWD" \
-  --extensionTestsPath="$PWD/integration/debug-host.js" <project>/apps/my-program
+docker run --rm -v "$PWD":/repo:ro ghcr.io/insper-riscv/ci-elf:latest /repo/integration/run-debug.sh
 ```
 
 ## 3. CI checks
@@ -30,6 +30,7 @@ RV32_DEBUG_SDK=<project>/hardware/Platform/sdk RV32_DEBUG_BREAKS=src/main.c:4,14
 | :--- | :--- |
 | `JavaScript: Test` | Syntax and tests |
 | `Extension: Package` | Packaging and the copy in `install/` |
+| `Extension: Debug` | Debugging C, C++ and Rust inside VS Code, with GDB on Spike |
 | `Python: Lint` | The Python guide over `scripts/` |
 | `C: Lint` | The C guide over the C template |
 

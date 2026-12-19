@@ -30,6 +30,29 @@ jobs:
       - run: npm ci
       - run: npm test
 
+  # The real debug test: VS Code headless with the C/C++ extension and GDB on Spike, in C, C++ and Rust.
+  extension-debug:
+    name: "Extension: Debug"
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    container:
+      image: ghcr.io/insper-riscv/ci-elf:latest
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Trust the workspace for git
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Debug C, C++ and Rust inside VS Code
+        run: integration/run-debug.sh /tmp/debug
+
+      - uses: actions/upload-artifact@v7.0.2
+        if: failure()
+        with:
+          name: debug-results
+          path: /tmp/debug/*.json
+
   # Packages the extension and checks that the VSIX committed under install/ is the one built from the source.
   extension-package:
     name: "Extension: Package"

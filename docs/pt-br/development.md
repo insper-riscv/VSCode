@@ -16,12 +16,12 @@ O pacote sai em `dist/rv32-development-<versão>.vsix`. A cópia `install/rv32-d
 
 ## 2. Depuração dentro do VS Code
 
-O `integration/debug-host.js` depura um programa com o VS Code e a extensão C/C++ de verdade. O workspace é a pasta do programa, num ambiente com o `riscv-tools` 2.9.0.
+O `integration/run-debug.sh` depura um programa em C, um em C++ e um em Rust com o VS Code, a extensão C/C++ e o GDB no Spike. Ele confere as paradas, a pilha, as variáveis e a leitura de um arquivo do computador. A saída do console não é conferida.
+
+O script instala pacotes, então roda como root num container:
 
 ```bash
-RV32_DEBUG_SDK=<projeto>/hardware/Platform/sdk RV32_DEBUG_BREAKS=src/main.c:4,14 \
-  RV32_DEBUG_RESULT=/tmp/debug.json code --extensionDevelopmentPath="$PWD" \
-  --extensionTestsPath="$PWD/integration/debug-host.js" <projeto>/apps/meu-programa
+docker run --rm -v "$PWD":/repo:ro ghcr.io/insper-riscv/ci-elf:latest /repo/integration/run-debug.sh
 ```
 
 ## 3. Checks do CI
@@ -30,6 +30,7 @@ RV32_DEBUG_SDK=<projeto>/hardware/Platform/sdk RV32_DEBUG_BREAKS=src/main.c:4,14
 | :--- | :--- |
 | `JavaScript: Test` | Sintaxe e testes |
 | `Extension: Package` | O empacotamento e a cópia de `install/` |
+| `Extension: Debug` | A depuração de C, C++ e Rust dentro do VS Code, com GDB no Spike |
 | `Python: Lint` | O guia de Python sobre `scripts/` |
 | `C: Lint` | O guia de C sobre o modelo em C |
 

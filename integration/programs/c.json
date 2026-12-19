@@ -1,0 +1,6 @@
+[
+  { "frame": "main", "variables": {} },
+  { "frame": "Square", "variables": { "value": "7", "squared": "49" } },
+  { "frame": "", "variables": {} },
+  { "frame": "main", "variables": { "result": "49", "text": "from the host" } }
+]

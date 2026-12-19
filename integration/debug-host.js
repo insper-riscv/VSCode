@@ -1,7 +1,9 @@
 // Teste de depuração dentro do VS Code, com a extensão C/C++ da Microsoft. O
 // workspace é a pasta de um programa. RV32_DEBUG_SDK é a pasta do SDK,
-// RV32_DEBUG_BREAKS as linhas dos pontos de parada ("src/main.c:4,14") e
-// RV32_DEBUG_RESULT o JSON com o que o depurador mostrou.
+// RV32_DEBUG_BREAKS as linhas dos pontos de parada ("src/main.c:4,14"),
+// RV32_DEBUG_RESULT o JSON com o que o depurador mostrou e RV32_DEBUG_EXPECT,
+// opcional, o que cada parada tem de mostrar: um trecho do nome da função e um
+// trecho do valor de cada variável (`integration/run-debug.sh`).
 const vscode = require("vscode");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -42,6 +44,19 @@ async function inspect(session, threadId) {
     source: top.source && path.basename(top.source.path || top.source.name),
     variables: Object.fromEntries(locals.variables.map((entry) => [entry.name, entry.value]))
   };
+}
+
+// Confere cada parada com o esperado, na ordem.
+function verify(stops, expected) {
+  assert.equal(stops.length, expected.length);
+  expected.forEach((want, index) => {
+    const stop = stops[index];
+    assert.ok(stop.frames[0].includes(want.frame), `stop ${index} in ${stop.frames[0]}, not ${want.frame}`);
+    for (const [name, value] of Object.entries(want.variables)) {
+      const found = stop.variables[name];
+      assert.ok(found?.includes(value), `stop ${index}: ${name} is ${found}, not ${value}`);
+    }
+  });
 }
 
 exports.run = async function () {
@@ -93,8 +108,11 @@ exports.run = async function () {
     await vscode.debug.stopDebugging();
     for (let i = 0; i < 100 && !terminated; i++) await new Promise((resolve) => setTimeout(resolve, 100));
     await new Promise((resolve) => setTimeout(resolve, 8000));
-    result.passed = terminated;
     assert.ok(terminated);
+    if (process.env.RV32_DEBUG_EXPECT) {
+      verify(result.stops, JSON.parse(fs.readFileSync(process.env.RV32_DEBUG_EXPECT, "utf8")));
+    }
+    result.passed = true;
   } catch (error) {
     result.passed = false;
     result.error = String(error.stack || error);

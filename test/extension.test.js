@@ -6,15 +6,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 
-test('editor buttons support C and Rust RV32 projects', () => {
+test('editor buttons support C, C++ and Rust RV32 projects', () => {
   const m = require('../package.json');
   const buttons = m.contributes.menus['editor/title'];
-  assert.equal(buttons.length, 3);
+  assert.equal(buttons.length, 4);
   assert.deepEqual(m.extensionKind, ["workspace"]);
   assert.ok(m.activationEvents.includes("onLanguage:c"));
+  assert.ok(m.activationEvents.includes("onLanguage:cpp"));
   assert.ok(m.activationEvents.includes("onLanguage:rust"));
   for (const button of buttons) {
-    assert.equal(button.when, '(resourceLangId == c || resourceLangId == rust) && rv32.project');
+    assert.equal(button.when, '(resourceLangId == c || resourceLangId == cpp || resourceLangId == rust) && rv32.project');
     assert.ok(m.contributes.commands.find(c => c.command === button.command).icon);
   }
 });
@@ -38,6 +39,7 @@ test('activation, active workspace, saving, task arguments and busy guard', asyn
     window:{activeTextEditor:{document:{uri:{fsPath:path.join(root,'main.c')}}},
       onDidChangeActiveTextEditor:callback=>{editorChanged=callback;return event();}, showWarningMessage:async()=>{warned++;}},
     commands:{registerCommand:(name,fn)=>{commands.set(name,fn);return event();},executeCommand:async(name,...args)=>{if(name === "setContext") contexts.push(args);}},
+    debug:{registerDebugConfigurationProvider:()=>event(),onDidTerminateDebugSession:()=>event()},
     tasks:{taskExecutions:[],registerTaskProvider:()=>event(),executeTask:async t=>executed.push(t)},
     ProcessExecution:class {constructor(executable,args,options){Object.assign(this,{executable,args,options});}},
     Task:class {constructor(definition,scope,name,source,execution){Object.assign(this,{definition,scope,name,source,execution});}},

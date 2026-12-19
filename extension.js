@@ -4,6 +4,7 @@ const path = require("node:path");
 const fs = require("node:fs");
 const vscode = require("vscode");
 const core = require("./src/core");
+const debugSupport = require("./src/debug");
 
 const ACTIONS = Object.freeze({
   prepare: { label: "RV32: Prepare Project", args: ["setup"] },
@@ -252,6 +253,8 @@ function activate(context) {
       }
     })
   );
+
+  debugSupport.register(vscode, context, { requireSdkPath, firstWorkspaceFolder });
 
   registerAction(context, "rv32.prepare", "prepare");
   registerAction(context, "rv32.doctor", "doctor");

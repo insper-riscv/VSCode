@@ -1,8 +1,8 @@
 {
   "name": "rv32-development",
   "displayName": "Insper RISC-V Live",
-  "description": "Create, simulate, and program C and Rust applications for the Insper RV32 processor.",
-  "version": "0.10.2",
+  "description": "Create, simulate, debug, and program C, C++, and Rust applications for the Insper RV32 processor.",
+  "version": "0.11.0",
   "publisher": "insper-riscv",
   "license": "Apache-2.0",
   "repository": {
@@ -21,6 +21,8 @@
     "rv32im",
     "fpga",
     "c",
+    "c++",
+    "rust",
     "insper"
   ],
   "extensionKind": [
@@ -54,7 +56,11 @@
     "onLanguage:rust",
     "onCommand:rv32.refreshDrivers",
     "onCommand:rv32.createRustProject",
-    "onCommand:rv32.initializeRustWorkspace"
+    "onCommand:rv32.initializeRustWorkspace",
+    "onCommand:rv32.debug",
+    "onDebugResolve:rv32",
+    "onDebugInitialConfigurations",
+    "onLanguage:cpp"
   ],
   "extensionPack": [
     "ms-vscode.cpptools",
@@ -91,6 +97,11 @@
       {
         "command": "rv32.doctor",
         "title": "RV32: Check Environment"
+      },
+      {
+        "command": "rv32.debug",
+        "title": "RV32: Debug Program",
+        "icon": "$(debug-alt)"
       },
       {
         "command": "rv32.simulate",
@@ -177,26 +188,97 @@
       "editor/title": [
         {
           "command": "rv32.simulate",
-          "when": "(resourceLangId == c || resourceLangId == rust) && rv32.project",
+          "when": "(resourceLangId == c || resourceLangId == cpp || resourceLangId == rust) && rv32.project",
           "group": "navigation@3"
         },
         {
           "command": "rv32.fpgaFast",
-          "when": "(resourceLangId == c || resourceLangId == rust) && rv32.project",
+          "when": "(resourceLangId == c || resourceLangId == cpp || resourceLangId == rust) && rv32.project",
           "group": "navigation@2"
         },
         {
           "command": "rv32.fpgaFull",
-          "when": "(resourceLangId == c || resourceLangId == rust) && rv32.project",
+          "when": "(resourceLangId == c || resourceLangId == cpp || resourceLangId == rust) && rv32.project",
           "group": "navigation@1"
+        },
+        {
+          "command": "rv32.debug",
+          "when": "(resourceLangId == c || resourceLangId == cpp || resourceLangId == rust) && rv32.project",
+          "group": "navigation@4"
         }
       ]
-    }
+    },
+    "breakpoints": [
+      {
+        "language": "c"
+      },
+      {
+        "language": "cpp"
+      },
+      {
+        "language": "rust"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "rv32",
+        "label": "RV32 (Spike)",
+        "languages": [
+          "c",
+          "cpp",
+          "rust"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "properties": {
+              "project": {
+                "type": "string",
+                "description": "Program folder, the one with rv32.toml. Default: the one of the active file.",
+                "default": "${workspaceFolder}"
+              },
+              "stopAtEntry": {
+                "type": "boolean",
+                "description": "Stop when main starts.",
+                "default": true
+              },
+              "gdbPort": {
+                "type": "integer",
+                "description": "TCP port OpenOCD opens for GDB.",
+                "default": 3333
+              },
+              "jtagPort": {
+                "type": "integer",
+                "description": "TCP port of the simulated JTAG of Spike.",
+                "default": 9824
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "rv32",
+            "request": "launch",
+            "name": "RV32: Debug"
+          }
+        ],
+        "configurationSnippets": [
+          {
+            "label": "RV32: Debug",
+            "description": "Debug an RV32 program on Spike.",
+            "body": {
+              "type": "rv32",
+              "request": "launch",
+              "name": "RV32: Debug"
+            }
+          }
+        ]
+      }
+    ]
   },
   "scripts": {
-    "check": "node --check extension.js && node --check src/core.js",
+    "check": "node --check extension.js && node --check src/core.js && node --check src/debug.js && node --check src/build.js",
     "test": "npm run check && node --test",
-    "package": "node -e \"require('fs').mkdirSync('dist',{recursive:true})\" && vsce package --no-dependencies --follow-symlinks --out dist/rv32-development-0.10.2.vsix"
+    "package": "node -e \"require('fs').mkdirSync('dist',{recursive:true})\" && vsce package --no-dependencies --follow-symlinks --out dist/rv32-development-0.11.0.vsix"
   },
   "devDependencies": {
     "@vscode/vsce": "4.0.0"

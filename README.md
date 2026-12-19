@@ -2,7 +2,7 @@
 
 🌐 [Português](README.md) · [English](README.en.md)
 
-Extensão do VS Code que compila, simula e roda na FPGA programas em C, C++ e Rust no processador RV32 do Insper.
+Extensão do VS Code que compila, simula, depura e roda na FPGA programas em C, C++ e Rust no processador RV32 do Insper.
 
 ## 1. O que há na extensão
 
@@ -15,8 +15,9 @@ Os comandos chamam o SDK do [Platform](https://github.com/insper-riscv/Platform/
 | **Simulate** | Roda o programa na simulação e mostra a saída. |
 | **Program FPGA** | Sintetiza o hardware, grava a placa e roda o programa. |
 | **Fast Update FPGA** | Carrega só o programa na placa já gravada. |
+| **Debug Program** | Depura o programa no Spike, o simulador de referência, com console e arquivos do computador. |
 
-Os botões aparecem em arquivos `.c` e `.rs` de uma pasta com `rv32.toml`.
+Os botões aparecem em arquivos C, C++ e Rust de uma pasta com `rv32.toml`.
 
 ### 1.2. Comandos `RV32:` da paleta
 
